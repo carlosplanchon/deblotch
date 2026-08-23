@@ -22,6 +22,31 @@ The strip is a synthetic flat illustration with added speckle, banding, and
 color blotches (`assets/generate_demo.py`). The count under each panel is the
 unique-color diagnostic that `--stats` prints.
 
+## Why deblotch?
+
+**The picture is correct. The pixels are slightly dirty.**
+
+Flat illustrations and AI-generated raster graphics often carry color
+artifacts that are hard to notice one by one but make clean artwork look
+muddy or uneven: small chromatic blotches, faint accidental gradients,
+speckle, and noisy transitions near edges.
+
+General-purpose denoisers are built for photographs, and heavier restoration
+approaches may blur edges, alter shapes, or bring far more machinery than
+this problem needs. `deblotch` targets the narrower case: artwork whose
+geometry is already right and whose color fields just need cleaning.
+
+It provides:
+
+- edge-preserving color cleanup built on median and mean-shift filtering;
+- reproducible presets for common cleanup strengths;
+- predictable handling of alpha channels and raster formats;
+- a Python API for pipelines and a CLI for single files or batches;
+- conservative filesystem behavior, so large batches process safely.
+
+It does not try to redraw, reinterpret, or add detail to an image. If the
+geometry is wrong, `deblotch` is the wrong tool.
+
 ## Install
 
 deblotch requires Python 3.10 or newer. From a checkout:
