@@ -1,8 +1,14 @@
 name: CI
 
+# workflow_call lets release.yml rerun this entire workflow on the tagged
+# commit and gate publishing on it. The push trigger covers branches only:
+# tag pushes get CI through the release workflow instead of twice.
 on:
   push:
+    branches:
+      - "**"
   pull_request:
+  workflow_call:
 
 permissions:
   contents: read
