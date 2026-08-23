@@ -49,13 +49,23 @@ geometry is wrong, `deblotch` is the wrong tool.
 
 ## Install
 
-deblotch requires Python 3.10 or newer. From a checkout:
+deblotch requires Python 3.10 or newer.
+
+With uv, either as the `deblotch` command in an isolated tool environment or
+as a project dependency:
 
 ```bash
-python -m pip install .
+uv tool install deblotch   # just the CLI, kept out of your environments
+uv add deblotch            # the Python API and CLI inside a project
 ```
 
-For development:
+With pip:
+
+```bash
+python -m pip install deblotch
+```
+
+For development, from a checkout:
 
 ```bash
 python -m pip install -e ".[dev]"
