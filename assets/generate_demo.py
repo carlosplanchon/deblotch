@@ -21,6 +21,32 @@ BORDER = (204, 204, 204)
 TEXT = (60, 60, 60)
 
 
+def _lattice_hash(ys: np.ndarray, xs: np.ndarray, salt: int) -> np.ndarray:
+    """Deterministic pseudo-random values in [-1, 1] on an integer lattice."""
+    mixed = (ys * 73856093) ^ (xs * 19349663) ^ (salt * 83492791)
+    mixed = (mixed * 48271) % 2147483647
+    mixed = (mixed * 48271) % 2147483647
+    return (mixed % 4096) / 2047.5 - 1.0
+
+
+def _stain_field(ys: np.ndarray, xs: np.ndarray, lattice: int, salt: int) -> np.ndarray:
+    """Smoothly interpolated value noise: irregular, organic color stains."""
+    grid_y = ys / lattice
+    grid_x = xs / lattice
+    base_y = np.floor(grid_y).astype(np.int64)
+    base_x = np.floor(grid_x).astype(np.int64)
+    frac_y = grid_y - base_y
+    frac_x = grid_x - base_x
+    frac_y = frac_y * frac_y * (3.0 - 2.0 * frac_y)
+    frac_x = frac_x * frac_x * (3.0 - 2.0 * frac_x)
+    field = np.zeros(ys.shape, dtype=np.float64)
+    for offset_y, weight_y in ((0, 1.0 - frac_y), (1, frac_y)):
+        for offset_x, weight_x in ((0, 1.0 - frac_x), (1, frac_x)):
+            corner = _lattice_hash(base_y + offset_y, base_x + offset_x, salt)
+            field += corner * weight_y * weight_x
+    return field
+
+
 def blotchy_illustration() -> np.ndarray:
     """Build a deterministic flat illustration with synthetic color noise."""
     ys, xs = np.mgrid[0:PANEL, 0:PANEL]
@@ -30,17 +56,25 @@ def blotchy_illustration() -> np.ndarray:
     image[ys > 130 + ((xs - 210) ** 2) // 220] = (90, 130, 50)
     image[ys > 170 + ((xs - 70) ** 2) // 260] = (110, 170, 70)
 
-    # Low-frequency blotches, banding, and per-channel speckle. Everything is
-    # derived from pixel coordinates so reruns produce the identical image.
-    blotches = 7.0 * np.sin(xs / 9.0) * np.cos(ys / 12.0)
-    blotches += 5.0 * np.sin((xs + 2 * ys) / 17.0)
-    blotches += 2.0 * np.sin(ys / 3.0)
-    noisy = image.astype(np.int64) + np.rint(blotches).astype(np.int64)[..., None]
+    # Imitate AI-render artifacts on flat artwork: irregular chroma stains
+    # inside the fills, mosquito noise hugging the shape edges, faint
+    # banding, and speckle. The structures stay local so the presets can
+    # remove them, and everything derives from pixel coordinates so reruns
+    # produce the identical image.
+    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    halo = cv2.dilate(cv2.Canny(gray, 40, 120), np.ones((5, 5), np.uint8)) > 0
+
+    noisy = image.astype(np.float64)
+    noisy += 2.0 * np.sin(ys / 3.0)[..., None]
     index = (ys * PANEL + xs).astype(np.uint64)
     for channel, salt in enumerate((2654435761, 2246822519, 3266489917)):
+        stains = 8.0 * _stain_field(ys, xs, 15, channel + 1)
+        stains += 6.0 * _stain_field(ys, xs, 9, channel + 11)
+        noisy[..., channel] += stains
         hashed = ((index * np.uint64(salt)) % np.uint64(2**32)) >> np.uint64(21)
-        noisy[..., channel] += (hashed % np.uint64(13)).astype(np.int64) - 6
-    return np.clip(noisy, 0, 255).astype(np.uint8)
+        speckle = (hashed % np.uint64(13)).astype(np.int64) - 6
+        noisy[..., channel] += speckle + np.where(halo, 1.6 * speckle, 0.0)
+    return np.clip(np.rint(noisy), 0, 255).astype(np.uint8)
 
 
 def compose_strip(panels: list[tuple[str, np.ndarray]]) -> np.ndarray:
