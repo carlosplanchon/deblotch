@@ -9,6 +9,10 @@ on:
       - "**"
   pull_request:
   workflow_call:
+  # Every Monday, so that a new release of a dependency that breaks the package
+  # shows up here before a user runs into it.
+  schedule:
+    - cron: "43 5 * * 1"
 
 permissions:
   contents: read
@@ -32,6 +36,26 @@ jobs:
         run: python -m pip install -e ".[dev]"
       - name: Run tests
         run: pytest --cov=deblotch --cov-report=term-missing
+
+  lowest-direct:
+    # The lowest release that pyproject.toml allows of each direct dependency, on
+    # the oldest supported Python. The other jobs install newer ones, so a lower
+    # bound that stopped working would go unnoticed. pip cannot resolve that way,
+    # hence uv. Skipped when release.yml calls this workflow for a tag, so that it
+    # never holds up a release.
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-latest
+    env:
+      UV_RESOLUTION: lowest-direct
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install uv and Python 3.10
+        uses: astral-sh/setup-uv@v10.4.0
+        with:
+          python-version: "3.10"
+      - name: Run tests
+        run: uv run --extra dev pytest
 
   quality:
     runs-on: ubuntu-latest
