@@ -7,7 +7,7 @@ name = "deblotch"
 version = "0.1.1"
 description = "Edge-preserving color cleanup for flat illustrations and AI-generated graphics."
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = "Apache-2.0"
 license-files = ["LICENSE"]
 keywords = [
@@ -22,7 +22,6 @@ classifiers = [
   "Intended Audience :: Developers",
   "Intended Audience :: End Users/Desktop",
   "Programming Language :: Python :: 3",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
@@ -79,14 +78,14 @@ skip_covered = true
 
 [tool.ruff]
 line-length = 88
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["B", "E", "F", "I", "UP"]
 
 [tool.mypy]
 # 3.12 is the lowest target numpy 2.x stubs allow (they use PEP 695 syntax);
-# the 3.10 runtime floor is exercised by the test matrix instead.
+# the 3.11 runtime floor is exercised by the test matrix instead.
 python_version = "3.12"
 strict = true
 files = ["src/deblotch"]

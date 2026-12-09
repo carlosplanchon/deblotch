@@ -49,7 +49,7 @@ geometry is wrong, `deblotch` is the wrong tool.
 
 ## Install
 
-deblotch requires Python 3.10 or newer.
+deblotch requires Python 3.11 or newer.
 
 With uv, either as the `deblotch` command in an isolated tool environment or
 as a project dependency:
