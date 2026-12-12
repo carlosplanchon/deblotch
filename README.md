@@ -14,7 +14,7 @@ learning, semantic segmentation, vectorization, or contour reconstruction.
 [![PyPI version](https://img.shields.io/pypi/v/deblotch.svg)](https://pypi.org/project/deblotch/)
 [![Python versions](https://img.shields.io/pypi/pyversions/deblotch.svg)](https://pypi.org/project/deblotch/)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/carlosplanchon/deblotch)
+[![DeepWiki](https://img.shields.io/badge/Ask-DeepWiki-0394de.svg?labelColor=1e1b1b)](https://deepwiki.com/carlosplanchon/deblotch)
 
 ![Original, subtle, flat, and aggressive cleanup results side by side](https://raw.githubusercontent.com/carlosplanchon/deblotch/main/assets/demo.png)
 
