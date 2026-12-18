@@ -18,6 +18,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # Catch the classic slip (tagging before committing the version bump) here, in seconds and
       # with a clear message, instead of at the upload with PyPI's "File already exists".
       - name: Tag must match the packaged version
@@ -32,7 +34,8 @@ jobs:
   ci:
     name: CI on the tagged commit
     needs: version
-    uses: ./.github/workflows/ci.yml
+    # $/ is this same repository, at the same commit as this workflow.
+    uses: $/.github/workflows/ci.yml
 
   build:
     runs-on: ubuntu-latest
@@ -41,6 +44,8 @@ jobs:
       - ci
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # No uv cache here: what goes to PyPI is built from scratch, never from
       # a cache that another run saved.
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
